@@ -1,0 +1,63 @@
+# Machine-readable index of the repository's folders.
+#
+# This file is for tooling and quick lookups: every top-level folder (and every
+# folder under demo/) gets one entry. Keep it in sync when adding a folder.
+#
+# Schema:
+#   path:        folder path, relative to the repository root
+#   title:       short human-readable name
+#   kind:        demo | learning | notes
+#   languages:   main languages/technologies used
+#   summary:     one line on what it is
+#   entrypoint:  the file or command to start with (optional)
+#   status:      active | finished | paused
+
+version: 1
+updated: 2026-12-05
+
+categories:
+  - name: demo
+    description: Standalone demos and prototypes, one self-contained folder each.
+    entries:
+      - path: demo/emoji-steg
+        title: Emoji Steganography
+        kind: demo
+        languages: [javascript, html, css]
+        summary: Hide a text message inside a string of emoji, all in the browser.
+        entrypoint: demo/emoji-steg/index.html
+        status: finished
+
+      - path: demo/virtual-screening
+        title: YTHDF1 Virtual Screening
+        kind: demo
+        languages: [python]
+        summary: Target-focused virtual screening pipeline for human YTHDF1 (m6A reader).
+        entrypoint: demo/virtual-screening/YTHDF1/README.md
+        status: paused
+
+  - name: learning
+    description: Ongoing learning material, one toolchain per folder.
+    entries:
+      - path: cpp
+        title: C++26 sandbox
+        kind: learning
+        languages: [cpp]
+        summary: C++26 experiments built with xmake and a clang toolchain, with clice for editor completion.
+        entrypoint: cpp/README.md
+        status: active
+
+      - path: lean
+        title: Lean 4 sandbox
+        kind: learning
+        languages: [lean]
+        summary: Lean 4 project built with lake, using the official Lean 4 VSCodium extension and elan.
+        entrypoint: lean/README.md
+        status: active
+
+      - path: japanese
+        title: Japanese notes
+        kind: notes
+        languages: [markdown]
+        summary: Vocabulary and grammar notes while learning Japanese.
+        entrypoint: japanese/01-number.md
+        status: active

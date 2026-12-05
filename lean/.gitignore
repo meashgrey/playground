@@ -1,0 +1,7 @@
+# Lean / Lake
+/.lake/
+lake-manifest.json
+
+# Editor / OS
+/.cache/
+.DS_Store

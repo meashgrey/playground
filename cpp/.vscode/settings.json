@@ -1,0 +1,25 @@
+{
+  // `nix develop` puts clice on PATH; leaving this empty makes the extension
+  // use the server bundled with it (patched by the flake, so it runs here).
+  "clice.executable": "",
+  "clice.trace.server": "off",
+
+  // clice caches and logs live in .clice/; keep the editor out of it.
+  "search.exclude": {
+    "**/.clice": true,
+    "**/build": true
+  },
+  "files.watcherExclude": {
+    "**/.clice/**": true,
+    "**/build/**": true
+  },
+
+  // clice is the only C/C++ language server here: turn the others off.
+  "C_Cpp.intelliSenseEngine": "disabled",
+  "clangd.enable": false,
+
+  "[cpp]": {
+    "editor.insertSpaces": true,
+    "editor.tabSize": 4
+  }
+}

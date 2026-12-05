@@ -1,0 +1,28 @@
+{
+  // The Lean 4 extension starts `lake serve` for a project with a lakefile,
+  // and `lean --server` for a single file. Both are elan shims from
+  // `nix develop`'s PATH, resolving to the Nix-built Lean toolchain.
+  "lean4.automaticallyBuildDependencies": true,
+  "lean4.infoview.autoOpen": true,
+  "lean4.infoview.autoOpenShowsGoal": true,
+  "lean4.input.enabled": true,
+  "lean4.trace.server": "off",
+
+  // elan is present and current in this setup, so setup warnings have nothing
+  // to report; keep them on for real problems.
+  "lean4.showSetupWarnings": true,
+
+  // Keep the editor out of build output and the Lake cache.
+  "search.exclude": {
+    "**/.lake": true
+  },
+  "files.watcherExclude": {
+    "**/.lake/**": true
+  },
+
+  "[lean4]": {
+    "editor.insertSpaces": true,
+    "editor.tabSize": 2,
+    "editor.formatOnSave": false
+  }
+}

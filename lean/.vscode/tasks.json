@@ -1,0 +1,24 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "lake: build",
+      "type": "shell",
+      "command": "lake build",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "lake: run",
+      "type": "shell",
+      "command": "lake exe playground",
+      "problemMatcher": []
+    },
+    {
+      "label": "lake: clean",
+      "type": "shell",
+      "command": "lake clean",
+      "problemMatcher": []
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "xmake: build all",
+      "type": "shell",
+      "command": "xmake",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "xmake: run (pick target)",
+      "type": "shell",
+      "command": "xmake run ${input:target}",
+      "problemMatcher": []
+    },
+    {
+      "label": "xmake: run current file",
+      "type": "shell",
+      "command": "xmake run ${fileBasenameNoExtension}",
+      "problemMatcher": []
+    },
+    {
+      "label": "xmake: test",
+      "type": "shell",
+      "command": "xmake test",
+      "problemMatcher": []
+    },
+    {
+      "label": "xmake: AST dump (current file)",
+      "type": "shell",
+      "command": "xmake ast ${fileBasenameNoExtension}",
+      "problemMatcher": []
+    },
+    {
+      "label": "xmake: AST dump (filtered)",
+      "type": "shell",
+      "command": "xmake ast --dumpfilter=${input:astFilter} ${input:target}",
+      "problemMatcher": []
+    },
+    {
+      "label": "xmake: compile_commands",
+      "type": "shell",
+      "command": "xmake project -k compile_commands --lsp=clangd build",
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "target",
+      "type": "pickString",
+      "description": "Which experiment to run (a src/*.cpp file name)",
+      "options": ["perfect_forwarding", "move_semantics"],
+      "default": "perfect_forwarding"
+    },
+    {
+      "id": "astFilter",
+      "type": "promptString",
+      "description": "Only dump declarations whose name matches (empty = everything)",
+      "default": "factory"
+    }
+  ]
+}
