@@ -1,0 +1,4 @@
+{
+  "recommendations": ["clice-io.clice"],
+  "unwantedRecommendations": ["llvm-vs-code-extensions.vscode-clangd", "ms-vscode.cpptools"]
+}

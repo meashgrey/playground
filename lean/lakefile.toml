@@ -1,0 +1,14 @@
+name = "playground"
+version = "0.1.0"
+
+# What `lake build` builds by default.
+defaultTargets = ["playground"]
+
+# The library under Playground/ (Playground/Basic.lean, ...).
+[[lean_lib]]
+name = "Playground"
+
+# `lake exe playground`, with Main.lean as its root module.
+[[lean_exe]]
+name = "playground"
+root = "Main"

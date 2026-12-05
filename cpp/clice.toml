@@ -1,0 +1,29 @@
+# clice project configuration
+# https://docs.clice.io/clice/guide/configuration
+#
+# xmake's plugin.compile_commands.autoupdate writes build/compile_commands.json
+# after every build; clice finds it in the project's immediate subdirectories,
+# so nothing has to be declared here.
+
+# Keep clice's cache, logs and its runtime server.sock OUT of the project tree.
+#
+# clice's default cache_dir is ${workspace}/.clice, and while a server runs it
+# puts server.sock (a unix socket) there. A path flake copies the whole
+# directory, and Nix cannot copy a socket, so `nix develop` fails with:
+#   error: file '.../.clice/server.sock' has an unsupported type
+# Moving the cache out of the tree avoids that no matter how the editor starts
+# the server. (Instead of this, `git init` also works: Nix then honours
+# .gitignore and never sees .clice/.)
+cache_dir = "${env:HOME}/.cache/clice/projects/playground-cpp"
+logging_dir = "${env:HOME}/.cache/clice/projects/playground-cpp/logs"
+
+[workers]
+# "auto" is half the physical cores, at least 2.
+background = "auto"
+
+# A rule for third-party code, if you ever vendor a library:
+# [[rules]]
+# patterns = ["third_party/**"]
+# skip_function_body = true
+# lint = false
+# format = false
