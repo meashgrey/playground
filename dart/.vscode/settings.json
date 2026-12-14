@@ -1,0 +1,51 @@
+{
+  // How the SDK is found
+  // --------------------
+  // The Dart extension discovers the SDK by scanning PATH: it looks under each
+  // PATH entry for `bin/dart`, follows the binary to its real path, walks up two
+  // levels and checks that `bin/snapshots/analysis_server.dart.snapshot` exists.
+  // The Nix `dart` package satisfies all of that, so starting codium from
+  // `nix develop` (or any shell whose PATH has `dart`) is enough — no hard-coded
+  // store path, so a `nix flake update` keeps working.
+  //
+  // `dart.getDartSdkCommand` is only needed if `dart` is NOT on PATH. It takes
+  // an *object* ({ executable, args }), not a shell string, and must print the
+  // SDK directory. If your editor is launched from the desktop menu with no
+  // Dart on PATH, uncomment it (and make sure `dart` resolves there):
+  //
+  //   "dart.getDartSdkCommand": {
+  //     "executable": "sh",
+  //     "args": ["-c", "dirname $(dirname $(readlink -f $(command -v dart)))"]
+  //   },
+
+  // Never look for or download a newer SDK; this one comes from Nix.
+  "dart.checkForSdkUpdates": false,
+
+  // Put the SDK's bin on the integrated terminal's PATH so `dart`/`pub` work
+  // there even if the terminal is not the one that started the editor.
+  "dart.addSdkToTerminalPath": true,
+
+  "dart.enableSdkFormatter": true,
+  "dart.lineLength": 80,
+  "dart.previewCommitCharacters": true,
+
+  "search.exclude": {
+    "**/.dartcache": true,
+    "**/.dart_tool": true
+  },
+  "files.watcherExclude": {
+    "**/.dartcache/**": true,
+    "**/.dart_tool/**": true
+  },
+
+  "[dart]": {
+    "editor.insertSpaces": true,
+    "editor.tabSize": 2,
+    "editor.formatOnSave": true,
+    "editor.formatOnType": true,
+    "editor.rulers": [80],
+    "editor.codeActionsOnSave": {
+      "source.fixAll": "explicit"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  // The Go extension wants `go` and `gopls` on PATH; start codium from
+  // `nix develop` so both come from this flake's shell.
+  "go.useLanguageServer": true,
+  "go.formatTool": "gofmt",
+  "go.lintTool": "golangci-lint",
+  "gopls": {
+    "ui.semanticTokens": true
+  },
+  "search.exclude": {
+    "**/.gocache": true
+  },
+  "files.watcherExclude": {
+    "**/.gocache/**": true
+  },
+  "[go]": {
+    "editor.insertSpaces": false,
+    "editor.tabSize": 4,
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.organizeImports": "explicit"
+    }
+  }
+}

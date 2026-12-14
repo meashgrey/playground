@@ -13,7 +13,7 @@
 #   status:      active | finished | paused
 
 version: 1
-updated: 2026-12-05
+updated: 2026-12-09
 
 categories:
   - name: demo
@@ -38,6 +38,14 @@ categories:
   - name: learning
     description: Ongoing learning material, one toolchain per folder.
     entries:
+      - path: algorithm
+        title: C algorithm playground
+        kind: learning
+        languages: [c]
+        summary: Pure-C data structures written by hand against a test suite; hash table course first.
+        entrypoint: algorithm/README.md
+        status: active
+
       - path: cpp
         title: C++26 sandbox
         kind: learning
@@ -52,6 +60,38 @@ categories:
         languages: [lean]
         summary: Lean 4 project built with lake, using the official Lean 4 VSCodium extension and elan.
         entrypoint: lean/README.md
+        status: active
+
+      - path: go
+        title: Go sandbox
+        kind: learning
+        languages: [go]
+        summary: Go module with gopls, delve and the Go VSCodium extension; caches kept in-project.
+        entrypoint: go/README.md
+        status: active
+
+      - path: dart
+        title: Dart sandbox
+        kind: learning
+        languages: [dart]
+        summary: Dart package with the Dart VSCodium extension; SDK resolved from PATH, no Flutter.
+        entrypoint: dart/README.md
+        status: active
+
+      - path: rust
+        title: Rust sandbox
+        kind: learning
+        languages: [rust]
+        summary: Cargo package with rust-analyzer, clippy and rustfmt; edition 2024.
+        entrypoint: rust/README.md
+        status: active
+
+      - path: calculus
+        title: Calculus (I) notes
+        kind: learning
+        languages: [markdown]
+        summary: Day-by-day calculus course built from Tsinghua Calculus (I), with worked examples and exercises.
+        entrypoint: calculus/README.md
         status: active
 
       - path: japanese

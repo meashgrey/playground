@@ -1,0 +1,19 @@
+# Local-only study ledger (not published)
+/PROGRESS.md
+
+# Local course notes generated for study
+**/.classroom/
+
+# Build output and tool caches
+**/build/
+**/.cache/
+**/.xmake/
+**/.clice/
+**/target/
+**/.lake/
+**/.dart_tool/
+**/.dartcache/
+**/.gocache/
+**/node_modules/
+**/__pycache__/
+**/compile_commands.json

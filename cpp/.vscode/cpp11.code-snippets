@@ -1,0 +1,613 @@
+{
+  // C++11 snippets, scoped to cpp files.
+  //
+  // Everything here is C++11-correct on purpose: no std::make_unique (C++14),
+  // no std::filesystem (C++17), no generic lambdas. It also compiles fine
+  // under -std=c++26, so it works in this playground as-is.
+  //
+  // In a .cpp/.hpp file type the prefix (e.g. `c11in`) and press Tab.
+
+  // ===========================================================================
+  // Boilerplate
+  // ===========================================================================
+  "C++11 main": {
+    "prefix": "c11main",
+    "scope": "cpp",
+    "body": [
+      "#include <iostream>",
+      "",
+      "int main() {",
+      "\t${1:// TODO}",
+      "\treturn ${2:0};",
+      "}",
+      ""
+    ],
+    "description": "int main() with iostream"
+  },
+  "C++11 common includes": {
+    "prefix": "c11includes",
+    "scope": "cpp",
+    "body": [
+      "#include <algorithm>",
+      "#include <array>",
+      "#include <chrono>",
+      "#include <cstdio>",
+      "#include <fstream>",
+      "#include <functional>",
+      "#include <iomanip>",
+      "#include <iostream>",
+      "#include <map>",
+      "#include <memory>",
+      "#include <random>",
+      "#include <sstream>",
+      "#include <string>",
+      "#include <unordered_map>",
+      "#include <vector>",
+      ""
+    ],
+    "description": "Batch of common C++11 headers"
+  },
+
+  // ===========================================================================
+  // File I/O — text
+  // ===========================================================================
+  "Read text file line by line": {
+    "prefix": "c11in",
+    "scope": "cpp",
+    "body": [
+      "std::ifstream in(\"${1:input.txt}\");",
+      "if (!in) {",
+      "\tstd::cerr << \"cannot open ${1:input.txt}\" << '\\n';",
+      "\treturn ${2:1};",
+      "}",
+      "",
+      "std::string line;",
+      "while (std::getline(in, line)) {",
+      "\t${3:// use line}",
+      "}",
+      ""
+    ],
+    "description": "ifstream + getline loop"
+  },
+  "Read whole file into a string": {
+    "prefix": "c11readall",
+    "scope": "cpp",
+    "body": [
+      "std::ifstream in(\"${1:input.txt}\", std::ios::binary);",
+      "if (!in) {",
+      "\tstd::cerr << \"cannot open ${1:input.txt}\" << '\\n';",
+      "\treturn ${2:1};",
+      "}",
+      "std::string content((std::istreambuf_iterator<char>(in)),",
+      "                     std::istreambuf_iterator<char>());",
+      ""
+    ],
+    "description": "Slurp a whole file (note the extra parens: most-vexing-parse guard)"
+  },
+  "Write text file": {
+    "prefix": "c11out",
+    "scope": "cpp",
+    "body": [
+      "std::ofstream out(\"${1:output.txt}\");",
+      "if (!out) {",
+      "\tstd::cerr << \"cannot write ${1:output.txt}\" << '\\n';",
+      "\treturn ${2:1};",
+      "}",
+      "out << ${3:\"hello\"} << '\\n';",
+      ""
+    ],
+    "description": "ofstream, truncating"
+  },
+  "Append to text file": {
+    "prefix": "c11append",
+    "scope": "cpp",
+    "body": [
+      "std::ofstream out(\"${1:output.txt}\", std::ios::app);",
+      "if (!out) {",
+      "\tstd::cerr << \"cannot append ${1:output.txt}\" << '\\n';",
+      "\treturn ${2:1};",
+      "}",
+      "out << ${3:\"line\"} << '\\n';",
+      ""
+    ],
+    "description": "ofstream in append mode"
+  },
+  "Read numbers from a file": {
+    "prefix": "c11readnum",
+    "scope": "cpp",
+    "body": [
+      "std::ifstream in(\"${1:numbers.txt}\");",
+      "if (!in) {",
+      "\tstd::cerr << \"cannot open ${1:numbers.txt}\" << '\\n';",
+      "\treturn ${2:1};",
+      "}",
+      "${3:double} value;",
+      "while (in >> value) {",
+      "\t${4:// value}",
+      "}",
+      ""
+    ],
+    "description": "operator>> loop until EOF or a parse error"
+  },
+  "Read and write the same file": {
+    "prefix": "c11inout",
+    "scope": "cpp",
+    "body": [
+      "std::fstream io(\"${1:data.txt}\", std::ios::in | std::ios::out);",
+      "if (!io) {",
+      "\tstd::cerr << \"cannot open ${1:data.txt}\" << '\\n';",
+      "\treturn ${2:1};",
+      "}",
+      "${3:// io.seekg(0); io.read(...); io.seekp(...); io.write(...);}",
+      ""
+    ],
+    "description": "fstream opened for both reading and writing"
+  },
+
+  // ===========================================================================
+  // File I/O — binary
+  // ===========================================================================
+  "Binary read one object": {
+    "prefix": "c11readbin",
+    "scope": "cpp",
+    "body": [
+      "std::ifstream in(\"${1:data.bin}\", std::ios::binary);",
+      "if (!in) {",
+      "\tstd::cerr << \"cannot open ${1:data.bin}\" << '\\n';",
+      "\treturn ${2:1};",
+      "}",
+      "${3:T} value;",
+      "in.read(reinterpret_cast<char*>(&value), sizeof value);",
+      "if (!in) {",
+      "\tstd::cerr << \"short read\" << '\\n';",
+      "\treturn ${2:1};",
+      "}",
+      ""
+    ],
+    "description": "Read a POD value from a binary file"
+  },
+  "Binary write one object": {
+    "prefix": "c11writebin",
+    "scope": "cpp",
+    "body": [
+      "std::ofstream out(\"${1:data.bin}\", std::ios::binary);",
+      "if (!out) {",
+      "\tstd::cerr << \"cannot write ${1:data.bin}\" << '\\n';",
+      "\treturn ${2:1};",
+      "}",
+      "out.write(reinterpret_cast<const char*>(&${3:value}), sizeof ${3:value});",
+      ""
+    ],
+    "description": "Write a POD value to a binary file"
+  },
+  "C stdio read loop": {
+    "prefix": "c11fopen",
+    "scope": "cpp",
+    "body": [
+      "std::FILE* fp = std::fopen(\"${1:input.txt}\", \"r\");",
+      "if (!fp) {",
+      "\tstd::perror(\"fopen\");",
+      "\treturn ${2:1};",
+      "}",
+      "char buf[1024];",
+      "while (std::fgets(buf, sizeof buf, fp)) {",
+      "\tstd::fputs(buf, stdout);",
+      "}",
+      "std::fclose(fp);",
+      ""
+    ],
+    "description": "C-style FILE* with fgets"
+  },
+
+  // ===========================================================================
+  // Parsing
+  // ===========================================================================
+  "Parse a CSV line": {
+    "prefix": "c11csv",
+    "scope": "cpp",
+    "body": [
+      "std::ifstream in(\"${1:data.csv}\");",
+      "std::string line;",
+      "while (std::getline(in, line)) {",
+      "\tstd::stringstream ss(line);",
+      "\tstd::string field;",
+      "\twhile (std::getline(ss, field, ',')) {",
+      "\t\t${2:// use field}",
+      "\t}",
+      "}",
+      ""
+    ],
+    "description": "Split each line on commas with stringstream"
+  },
+  "Parse tokens from a line": {
+    "prefix": "c11split",
+    "scope": "cpp",
+    "body": [
+      "std::stringstream ss(${1:line});",
+      "std::string token;",
+      "while (std::getline(ss, token, '${2: }')) {",
+      "\t${3:// use token}",
+      "}",
+      ""
+    ],
+    "description": "Split a string on one delimiter"
+  },
+  "String to number": {
+    "prefix": "c11ston",
+    "scope": "cpp",
+    "body": [
+      "${1:int} ${2:value} = std::sto${3:i}(${4:str});"
+    ],
+    "description": "std::stoi / stol / stod / stof (C++11)"
+  },
+  "Number to string": {
+    "prefix": "c11tostr",
+    "scope": "cpp",
+    "body": [
+      "std::string ${1:s} = std::to_string(${2:value});"
+    ],
+    "description": "std::to_string (C++11)"
+  },
+  "Format with ostringstream": {
+    "prefix": "c11fmt",
+    "scope": "cpp",
+    "body": [
+      "std::ostringstream oss;",
+      "oss << std::fixed << std::setprecision(${1:2}) << ${2:value};",
+      "std::string ${3:s} = oss.str();",
+      ""
+    ],
+    "description": "Build a formatted string (no printf)"
+  },
+
+  // ===========================================================================
+  // Containers
+  // ===========================================================================
+  "vector": {
+    "prefix": "c11vector",
+    "scope": "cpp",
+    "body": [
+      "std::vector<${1:int}> ${2:v} = {${3:1, 2, 3}};",
+      "for (const auto& ${4:x} : ${2:v}) {",
+      "\t${5:// use x}",
+      "}",
+      ""
+    ],
+    "description": "Initializer-list vector with a range-for"
+  },
+  "map": {
+    "prefix": "c11map",
+    "scope": "cpp",
+    "body": [
+      "std::map<std::string, ${1:int}> ${2:m};",
+      "${2:m}[\"${3:key}\"] = ${4:1};",
+      "for (const auto& kv : ${2:m}) {",
+      "\tstd::cout << kv.first << \" => \" << kv.second << '\\n';",
+      "}",
+      ""
+    ],
+    "description": "std::map insert + ordered iteration"
+  },
+  "unordered_map": {
+    "prefix": "c11umap",
+    "scope": "cpp",
+    "body": [
+      "std::unordered_map<std::string, ${1:int}> ${2:m};",
+      "${2:m}[\"${3:key}\"] = ${4:1};",
+      "auto it = ${2:m}.find(\"${3:key}\");",
+      "if (it != ${2:m}.end()) {",
+      "\tstd::cout << it->second << '\\n';",
+      "}",
+      ""
+    ],
+    "description": "std::unordered_map lookup"
+  },
+  "array": {
+    "prefix": "c11array",
+    "scope": "cpp",
+    "body": [
+      "std::array<${1:int}, ${2:3}> ${3:a} = {${4:1, 2, 3}};",
+      "for (const auto& ${5:x} : ${3:a}) {",
+      "\t${6:// use x}",
+      "}",
+      ""
+    ],
+    "description": "Fixed-size std::array"
+  },
+  "tuple": {
+    "prefix": "c11tuple",
+    "scope": "cpp",
+    "body": [
+      "std::tuple<${1:int, std::string}> ${2:t}(${3:1, \"a\"});",
+      "std::cout << std::get<0>(${2:t}) << ' ' << std::get<1>(${2:t}) << '\\n';",
+      ""
+    ],
+    "description": "std::tuple and std::get"
+  },
+
+  // ===========================================================================
+  // Smart pointers
+  // ===========================================================================
+  "unique_ptr": {
+    "prefix": "c11unique",
+    "scope": "cpp",
+    "body": [
+      "std::unique_ptr<${1:T}> ${2:p}(new ${1:T}(${3:args}));"
+    ],
+    "description": "unique_ptr (std::make_unique is C++14, so use the explicit new here)"
+  },
+  "unique_ptr from raw": {
+    "prefix": "c11reset",
+    "scope": "cpp",
+    "body": [
+      "std::unique_ptr<${1:T}> ${2:p};",
+      "${2:p}.reset(new ${1:T}(${3:args}));",
+      ""
+    ],
+    "description": "Assign ownership to a unique_ptr later"
+  },
+  "shared_ptr": {
+    "prefix": "c11shared",
+    "scope": "cpp",
+    "body": [
+      "std::shared_ptr<${1:T}> ${2:p} = std::make_shared<${1:T}>(${3:args});"
+    ],
+    "description": "shared_ptr via make_shared"
+  },
+  "weak_ptr": {
+    "prefix": "c11weak",
+    "scope": "cpp",
+    "body": [
+      "std::weak_ptr<${1:T}> ${2:w} = ${3:p};",
+      "if (auto ${4:sp} = ${2:w}.lock()) {",
+      "\t${5:// sp is alive}",
+      "}",
+      ""
+    ],
+    "description": "weak_ptr + lock() to break a cycle"
+  },
+
+  // ===========================================================================
+  // Algorithms / lambdas
+  // ===========================================================================
+  "lambda": {
+    "prefix": "c11lambda",
+    "scope": "cpp",
+    "body": [
+      "auto ${1:fn} = [${2:&}](${3:int x}) -> ${4:int} {",
+      "\treturn ${5:x};",
+      "};",
+      ""
+    ],
+    "description": "Lambda with explicit parameter and return types"
+  },
+  "range-for": {
+    "prefix": "c11for",
+    "scope": "cpp",
+    "body": [
+      "for (const auto& ${1:x} : ${2:container}) {",
+      "\t${3:// use x}",
+      "}",
+      ""
+    ],
+    "description": "Range-based for over a container"
+  },
+  "sort with comparator": {
+    "prefix": "c11sort",
+    "scope": "cpp",
+    "body": [
+      "std::sort(${1:v}.begin(), ${1:v}.end(), [](const ${2:T}& a, const ${2:T}& b) {",
+      "\treturn ${3:a < b};",
+      "});",
+      ""
+    ],
+    "description": "std::sort with a lambda comparator"
+  },
+  "find_if": {
+    "prefix": "c11find",
+    "scope": "cpp",
+    "body": [
+      "auto it = std::find_if(${1:v}.begin(), ${1:v}.end(),",
+      "                       [](const ${2:T}& ${3:x}) { return ${4:predicate}; });",
+      "if (it != ${1:v}.end()) {",
+      "\t${5:// found *it}",
+      "}",
+      ""
+    ],
+    "description": "find_if with a predicate"
+  },
+  "transform": {
+    "prefix": "c11transform",
+    "scope": "cpp",
+    "body": [
+      "std::transform(${1:in}.begin(), ${1:in}.end(), ${2:out}.begin(),",
+      "               [](const ${3:T}& x) { return ${4:x}; });",
+      ""
+    ],
+    "description": "std::transform into another range"
+  },
+  "accumulate": {
+    "prefix": "c11sum",
+    "scope": "cpp",
+    "body": [
+      "${1:double} ${2:total} = std::accumulate(${3:v}.begin(), ${3:v}.end(), ${4:0.0});"
+    ],
+    "description": "Sum a range with std::accumulate"
+  },
+  "count_if": {
+    "prefix": "c11count",
+    "scope": "cpp",
+    "body": [
+      "std::size_t ${1:n} = std::count_if(${2:v}.begin(), ${2:v}.end(),",
+      "                                  [](const ${3:T}& x) { return ${4:predicate}; });"
+    ],
+    "description": "Count elements matching a predicate"
+  },
+
+  // ===========================================================================
+  // Classes
+  // ===========================================================================
+  "class with Rule of Five deleted": {
+    "prefix": "c11class",
+    "scope": "cpp",
+    "body": [
+      "class ${1:Name} {",
+      "public:",
+      "\t${1:Name}() = default;",
+      "\texplicit ${1:Name}(${2:int value}) : ${3:value_}(value) {}",
+      "",
+      "\t${1:Name}(const ${1:Name}&) = delete;",
+      "\t${1:Name}& operator=(const ${1:Name}&) = delete;",
+      "\t${1:Name}(${1:Name}&&) = default;",
+      "\t${1:Name}& operator=(${1:Name}&&) = default;",
+      "\t~${1:Name}() = default;",
+      "",
+      "\t[[nodiscard]] int ${5:value}() const { return ${4:value_}; }",
+      "",
+      "private:",
+      "\tint ${4:value_} = 0;",
+      "};",
+      ""
+    ],
+    "description": "Class with = default / = delete (C++11)"
+  },
+  "enum class": {
+    "prefix": "c11enum",
+    "scope": "cpp",
+    "body": [
+      "enum class ${1:Color} { ${2:Red}, ${3:Green}, ${4:Blue} };",
+      ""
+    ],
+    "description": "Scoped enum"
+  },
+  "override method": {
+    "prefix": "c11override",
+    "scope": "cpp",
+    "body": [
+      "${1:void} ${2:name}(${3:params}) override {",
+      "\t${4:// TODO}",
+      "}",
+      ""
+    ],
+    "description": "Virtual method marked override"
+  },
+  "static_assert": {
+    "prefix": "c11assert",
+    "scope": "cpp",
+    "body": [
+      "static_assert(${1:sizeof(int) == 4}, \"${2:message}\");"
+    ],
+    "description": "Compile-time assertion"
+  },
+
+  // ===========================================================================
+  // Concurrency / time / random
+  // ===========================================================================
+  "thread": {
+    "prefix": "c11thread",
+    "scope": "cpp",
+    "body": [
+      "std::thread ${1:t}([${2:&}] {",
+      "\t${3:// work}",
+      "});",
+      "${1:t}.join();",
+      ""
+    ],
+    "description": "std::thread + join"
+  },
+  "lock_guard": {
+    "prefix": "c11lock",
+    "scope": "cpp",
+    "body": [
+      "std::lock_guard<std::mutex> ${1:lock}(${2:mutex});"
+    ],
+    "description": "Scoped lock"
+  },
+  "async / future": {
+    "prefix": "c11async",
+    "scope": "cpp",
+    "body": [
+      "auto ${1:f} = std::async(std::launch::async, [] {",
+      "\treturn ${2:42};",
+      "});",
+      "${3:int} ${4:result} = ${1:f}.get();",
+      ""
+    ],
+    "description": "std::async + future::get"
+  },
+  "time a block": {
+    "prefix": "c11chrono",
+    "scope": "cpp",
+    "body": [
+      "auto ${1:start} = std::chrono::steady_clock::now();",
+      "${2:// work}",
+      "auto ${3:elapsed} = std::chrono::duration_cast<std::chrono::milliseconds>(",
+      "    std::chrono::steady_clock::now() - ${1:start}).count();",
+      "std::cout << ${3:elapsed} << \" ms\\n\";",
+      ""
+    ],
+    "description": "Measure elapsed time with <chrono>"
+  },
+  "random number": {
+    "prefix": "c11random",
+    "scope": "cpp",
+    "body": [
+      "std::random_device ${1:rd};",
+      "std::mt19937 ${2:gen}(${1:rd}());",
+      "std::uniform_int_distribution<${3:int}> ${4:dist}(${5:0}, ${6:99});",
+      "${3:int} ${7:n} = ${4:dist}(${2:gen});",
+      ""
+    ],
+    "description": "mt19937 + uniform_int_distribution"
+  },
+
+  // ===========================================================================
+  // Error handling / misc
+  // ===========================================================================
+  "try / catch": {
+    "prefix": "c11try",
+    "scope": "cpp",
+    "body": [
+      "try {",
+      "\t${1:// work}",
+      "} catch (const std::exception& e) {",
+      "\tstd::cerr << \"error: \" << e.what() << '\\n';",
+      "\treturn ${2:1};",
+      "}",
+      ""
+    ],
+    "description": "try/catch on std::exception"
+  },
+  "throw runtime_error": {
+    "prefix": "c11throw",
+    "scope": "cpp",
+    "body": [
+      "throw std::runtime_error(\"${1:message}\");"
+    ],
+    "description": "Throw with a message (no dynamic exception specs: removed in C++17)"
+  },
+  "nullptr check": {
+    "prefix": "c11null",
+    "scope": "cpp",
+    "body": [
+      "if (${1:ptr} != nullptr) {",
+      "\t${2:// use ptr}",
+      "}",
+      ""
+    ],
+    "description": "nullptr comparison"
+  },
+  "regex match": {
+    "prefix": "c11regex",
+    "scope": "cpp",
+    "body": [
+      "std::regex ${1:re}(\"${2:\\\\d+}\");",
+      "std::smatch ${3:m};",
+      "if (std::regex_search(${4:text}, ${3:m}, ${1:re})) {",
+      "\tstd::cout << ${3:m}.str() << '\\n';",
+      "}",
+      ""
+    ],
+    "description": "std::regex_search with a match object"
+  }
+}

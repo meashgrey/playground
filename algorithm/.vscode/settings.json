@@ -1,0 +1,28 @@
+{
+  // Run the Nix-built server from PATH instead of the copy bundled with the
+  // extension: the bundled one is not patched for the NixOS loader and would
+  // fail to start. `nix develop` puts `clice` on PATH; re-entering the shell
+  // is enough if the path changes after `nix flake update`.
+  "clice.executable": "clice",
+  "clice.trace.server": "off",
+
+  // clice's cache and logs live outside the tree (see clice.toml); build/
+  // holds compiler output. Keep both out of search and the watcher.
+  "search.exclude": {
+    "**/build": true,
+    "**/.cache": true
+  },
+  "files.watcherExclude": {
+    "**/build/**": true,
+    "**/.cache/**": true
+  },
+
+  // clice is the only C language server here: turn the others off.
+  "C_Cpp.intelliSenseEngine": "disabled",
+  "clangd.enable": false,
+
+  "[c]": {
+    "editor.insertSpaces": true,
+    "editor.tabSize": 2
+  }
+}

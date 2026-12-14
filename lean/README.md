@@ -1,14 +1,14 @@
 # Lean 4 playground
 
-A Lean 4 sandbox with the official **Lean 4 VSCodium extension**, the **Lean
-compiler** (`lean`, `lake`, `leanc`, …) and **elan** as the toolchain
-front-end — all from one Nix flake.
+A Lean 4 sandbox with the **Lean compiler** (`lean`, `lake`, `leanc`, …),
+**elan** as the toolchain front-end, and the official **Lean 4 VSCodium
+extension** — all from one Nix flake.
 
 ```sh
-nix develop            # elan + lean + codium (with the Lean 4 extension)
+nix develop            # elan + lean + codium
 lake build             # compiles Main.lean and Playground/
 lake exe playground    # runs the example: prints "hello from Lean 4"
-codium .               # open in VSCodium; Infoview + diagnostics + completion
+codium .               # VSCodium (Lean 4 extension: install once)
 ```
 
 ## What's inside
@@ -64,8 +64,10 @@ reports no missing or out-of-date elan.
 
 ## The editor
 
-`codium` in the devShell is stock VSCodium with `leanprover.lean4`
-pre-installed. The extension starts the language server itself:
+`codium` in the devShell is plain VSCodium: it uses your usual
+`~/.vscode-oss/extensions`, so vim, themes and everything else keep working.
+Install the **Lean 4** extension (`leanprover.lean4`) once from the Extensions
+view; it then starts the language server itself:
 
 - in a project with a `lakefile.toml` it runs `lake serve --`,
 - for a lone `.lean` file it runs `lean --server`.
@@ -73,12 +75,6 @@ pre-installed. The extension starts the language server itself:
 Both are elan shims in `~/.elan/bin`, which the extension adds to `PATH`
 on activation. That means the editor works whether you start it from
 `nix develop` or from the desktop menu.
-
-> **Two extension directories.** `nix develop`'s `codium` forces
-> `--extensions-dir` to a Nix store path with the extension built by Nix;
-> a desktop VSCodium uses `~/.vscode-oss/extensions`. They do not see each
-> other's extensions. Both work for Lean, because both resolve `lake` from
-> elan.
 
 The Infoview shows goals as you move the cursor — open `Playground/Basic.lean`
 and put the cursor inside the proof of `two_mul_eq`, then press

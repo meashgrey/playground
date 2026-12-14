@@ -1,0 +1,21 @@
+{
+  // rust-analyzer comes from this flake's shell; the extension would otherwise
+  // download a copy. `rust-analyzer.server.path` pins it to the one on PATH.
+  "rust-analyzer.server.path": "rust-analyzer",
+  "rust-analyzer.check.command": "clippy",
+  "rust-analyzer.cargo.buildScripts.enable": true,
+  "rust-analyzer.inlayHints.enable": true,
+
+  "search.exclude": {
+    "**/target": true
+  },
+  "files.watcherExclude": {
+    "**/target/**": true
+  },
+  "[rust]": {
+    "editor.insertSpaces": true,
+    "editor.tabSize": 4,
+    "editor.formatOnSave": true,
+    "editor.rulers": [100]
+  }
+}

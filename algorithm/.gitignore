@@ -1,0 +1,9 @@
+# Build output
+/build/
+
+# Editor and tooling caches
+/.cache/
+/compile_commands.json
+
+# Local course notes
+/.classroom/

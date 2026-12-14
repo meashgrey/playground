@@ -5,3 +5,6 @@ lake-manifest.json
 # Editor / OS
 /.cache/
 .DS_Store
+
+# Classroom notes (local, generated)
+.classroom/

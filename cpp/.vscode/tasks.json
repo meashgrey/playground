@@ -50,7 +50,16 @@
       "id": "target",
       "type": "pickString",
       "description": "Which experiment to run (a src/*.cpp file name)",
-      "options": ["perfect_forwarding", "move_semantics"],
+      "options": [
+        "perfect_forwarding",
+        "move_semantics",
+        "variadic_templates",
+        "board_elimination",
+        "checkpoint",
+        "inner_copy",
+        "input_find",
+        "same_birthday"
+      ],
       "default": "perfect_forwarding"
     },
     {

@@ -1,3 +1,6 @@
 .clice/
 build/
 .xmake/
+
+# Classroom notes (local, generated)
+.classroom/

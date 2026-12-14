@@ -17,14 +17,9 @@
         pkgs:
         let
           lean = pkgs.lean4;
-
-          vscodium-lean = pkgs.vscode-with-extensions.override {
-            vscode = pkgs.vscodium;
-            vscodeExtensions = [ pkgs.vscode-extensions.leanprover.lean4 ];
-          };
         in
         {
-          inherit lean vscodium-lean;
+          inherit lean;
 
           default = lean;
         }
@@ -34,7 +29,6 @@
         pkgs:
         let
           lean = pkgs.lean4;
-          inherit (self.packages.${pkgs.stdenv.hostPlatform.system}) vscodium-lean;
         in
         {
           default = pkgs.mkShell {
@@ -46,8 +40,10 @@
               pkgs.elan
               lean
 
-              # editor with the Lean 4 extension pre-installed
-              vscodium-lean
+              # Plain VSCodium: no forced --extensions-dir, so it uses your
+              # usual ~/.vscode-oss extensions. Install "Lean 4" once from the
+              # Extensions view; it runs `lake serve` from this shell's PATH.
+              pkgs.vscodium
             ];
 
             shellHook = ''
@@ -86,13 +82,13 @@
               done
               unset _tool
 
-              export PATH="$ELAN_HOME/bin:${vscodium-lean}/bin:$PATH"
+              export PATH="$ELAN_HOME/bin:$PATH"
 
               if [[ $- == *i* ]]; then
                 echo "lean4 playground | $(lean --version) | elan $(elan --version | awk '{print $2}')"
                 echo "  lake build            # build Main.lean + Playground/"
                 echo "  lake exe playground   # run the example"
-                echo "  codium .              # VSCodium with the Lean 4 extension"
+                echo "  codium .              # VSCodium (install the Lean 4 extension once)"
                 echo "  elan toolchain install leanprover/lean4:vX.Y.Z   # extra versions"
                 echo "  elan home: $ELAN_HOME (on PATH as ~/.elan/bin)"
               fi

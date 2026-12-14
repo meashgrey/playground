@@ -1,7 +1,9 @@
 {
-  // `nix develop` puts clice on PATH; leaving this empty makes the extension
-  // use the server bundled with it (patched by the flake, so it runs here).
-  "clice.executable": "",
+  // Run the Nix-built server from PATH instead of the copy bundled with the
+  // extension: the bundled one is not patched for the NixOS loader and would
+  // fail to start. `nix develop` puts `clice` on PATH; re-entering the shell
+  // is enough if the path changes after `nix flake update`.
+  "clice.executable": "clice",
   "clice.trace.server": "off",
 
   // clice caches and logs live in .clice/; keep the editor out of it.

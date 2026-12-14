@@ -1,0 +1,32 @@
+load
+
+## 1200
+
+that which is laid upon a person or beast, burden (这里是放在人或者牲畜上的负担的意思)
+此时的拼写还是 lode/lade
+来自古英语里的 lad, a way, a course, a carrying (道路/运送)
+
+load 在中古英语时期开始了词义的扩大, 把原来的 lade 派生的词汇给抢占了, 并且其古代含义道路/运送
+则交给了 lode 这个词汇
+
+## 1300
+
+amount customarily loaded at one time, 一次通常装载的量
+
+## 1590s
+
+a quantity of strong drink taken, 指的是喝下的一份烈酒, 这也是后续形容词 loaded 的来源 (喝醉的)
+
+## 1690s
+
+the charge of firearm, 枪炮一次装填的所需弹药量
+
+load 的原始含义和 lead (带领) 来自同样的词根
+
+download 1977
+upload 1980
+payload 1914 pay + load, 一开始指的是卡车上能带来收入的部分, 后续衍生出了有效载荷的含义,
+计算机安全领域常用
+workload 1939 工作量
+
+lade 这个词本身退出了现代英语的舞台, 但是过去分词形式 laden 满载的, 还在使用

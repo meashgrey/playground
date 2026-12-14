@@ -23,10 +23,10 @@ add_rules("plugin.compile_commands.autoupdate", { outputdir = "build", lsp = "cl
 includes("scripts/*.lua")
 
 -- ---------------------------------------------------------------------------
--- One executable per src/*.cpp, named after the file:
+-- One executable per source file, named after the file:
 --
---     src/perfect_forwarding.cpp  ->  xmake run perfect_forwarding
---     src/move_semantics.cpp      ->  xmake run move_semantics
+--     src/perfect_forwarding.cpp    ->  xmake run perfect_forwarding
+--     quizzes/board_elimination.cpp ->  xmake run board_elimination
 --
 -- All of them build with plain `xmake`. Code shared between them is
 -- header-only in include/, or a .cpp in lib/ (compiled into every experiment,
@@ -34,17 +34,22 @@ includes("scripts/*.lua")
 -- ---------------------------------------------------------------------------
 local shared_sources = os.isdir("lib") and os.files("lib/**.cpp") or {}
 
-for _, source in ipairs(os.files("src/*.cpp")) do
-    local name = path.basename(source)
+-- Every directory that holds independent, one-file programs.
+local program_dirs = { "src", "quizzes" }
 
-    target(name)
-        set_kind("binary")
-        add_files(source)
-        if #shared_sources > 0 then
-            add_files(shared_sources)
-        end
-        add_includedirs("include")
-        set_rundir("$(projectdir)")
+for _, dir in ipairs(program_dirs) do
+    for _, source in ipairs(os.files(dir .. "/*.cpp")) do
+        local name = path.basename(source)
+
+        target(name)
+            set_kind("binary")
+            add_files(source)
+            if #shared_sources > 0 then
+                add_files(shared_sources)
+            end
+            add_includedirs("include")
+            set_rundir("$(projectdir)")
+    end
 end
 
 -- ---------------------------------------------------------------------------

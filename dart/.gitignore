@@ -1,0 +1,6 @@
+# pub cache and build output
+/.dartcache/
+/.dart_tool/
+
+# Local course notes
+/.classroom/

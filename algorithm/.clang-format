@@ -1,0 +1,13 @@
+# Match the repository's .editorconfig: UTF-8, LF, 2-space indent, 80 columns.
+BasedOnStyle: LLVM
+IndentWidth: 2
+ColumnLimit: 80
+Standard: c++17
+# Keep pointer stars with the name, as in `char *key`.
+PointerAlignment: Right
+# One statement per line, no compacted short blocks.
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+SortIncludes: true
+IncludeBlocks: Preserve

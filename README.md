@@ -28,8 +28,13 @@ playground/
 ├── demo/            # standalone demos and prototypes (self-contained folders)
 │   ├── emoji-steg/
 │   └── virtual-screening/
+├── algorithm/       # C learning: pure-C algorithms + make + clice LSP
 ├── cpp/             # C++ learning: C++26 + xmake + clice LSP
 ├── lean/            # Lean 4 learning: lake project + VSCodium extension
+├── go/              # Go learning: go + gopls + VSCodium Go extension
+├── dart/            # Dart learning: Dart SDK + VSCodium Dart extension
+├── rust/            # Rust learning: cargo + rust-analyzer + VSCodium
+├── calculus/        # calculus (I) notes: day-by-day course
 ├── japanese/        # language-learning notes
 ├── category.yaml    # machine-readable index of the folders above
 └── README.md
@@ -62,8 +67,13 @@ A quick tour:
 | --- | --- | --- |
 | `demo/emoji-steg` | Browser steganography toy (hide text in emoji) | open `index.html` |
 | `demo/virtual-screening` | YTHDF1 virtual screening pipeline (Python + uv) | see its README |
+| `algorithm` | Pure-C algorithms: hash table course, make, clice | `nix develop` then `make test` |
 | `cpp` | C++26 sandbox: xmake, clang, clice completion | `nix develop` then `xmake` |
 | `lean` | Lean 4 sandbox: lake, Lean 4 VSCodium extension | `nix develop` then `lake build` |
+| `go` | Go sandbox: gopls, delve, Go VSCodium extension | `nix develop` then `go run ./cmd/demo` |
+| `dart` | Dart sandbox: Dart SDK, Dart VSCodium extension | `nix develop` then `dart run` |
+| `rust` | Rust sandbox: cargo, rust-analyzer, VSCodium | `nix develop` then `cargo run` |
+| `calculus` | Calculus (I): day-by-day notes and exercises | read `calculus/README.md` |
 | `japanese` | vocabulary / grammar notes | read the markdown |
 
 ---

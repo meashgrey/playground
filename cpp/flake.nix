@@ -113,6 +113,10 @@
             };
           };
 
+          # Keep the patched extension as a package so you *can* install it if
+          # you want the bundled server, but the devShell no longer forces it
+          # into a separate --extensions-dir (which hid all your own
+          # extensions). See the devShell below.
           vscodium-clice = pkgs.vscode-with-extensions.override {
             vscode = pkgs.vscodium;
             vscodeExtensions = [ cliceExtension ];
@@ -132,7 +136,6 @@
 
           clang = pkgs.llvmPackages_21.clang;
           clice = self.packages.${pkgs.stdenv.hostPlatform.system}.clice;
-          vscodium-clice = self.packages.${pkgs.stdenv.hostPlatform.system}.vscodium-clice;
         in
         {
           default = pkgs.mkShell {
@@ -151,22 +154,27 @@
               pkgs.llvmPackages_21.clang-tools # clangd / clang-format / clang-tidy
               pkgs.lldb
 
-              # editor
-              vscodium-clice
+              # Plain VSCodium: no forced --extensions-dir, so it uses your
+              # usual ~/.vscode-oss extensions (vim, themes, ...). Install the
+              # clice extension once from Open VSX; it uses the `clice` binary
+              # on this shell's PATH.
+              pkgs.vscodium
             ];
 
             shellHook = ''
               export CC=clang
               export CXX=clang++
 
-              # `codium` here is VSCodium with the clice extension pre-installed.
-              export PATH="${vscodium-clice}/bin:$PATH"
+              # The clice extension runs `clice serve` from PATH. Keeping the
+              # Nix-built binary here means we don't rely on the copy the
+              # extension ships.
+              export PATH="${clice}/bin:$PATH"
 
               if [[ $- == *i* ]]; then
                 echo "cpp26 playground | clang $(clang++ -dumpversion) | clice $(clice --version | awk '{print $3}')"
                 echo "  xmake      # configure + build (also refreshes build/compile_commands.json)"
                 echo "  xmake run  # run the demo binary"
-                echo "  codium .   # VSCodium with clice completion"
+                echo "  codium .   # VSCodium (install the clice extension once)"
               fi
             '';
           };
