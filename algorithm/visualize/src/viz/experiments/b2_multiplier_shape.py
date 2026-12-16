@@ -139,7 +139,7 @@ def run() -> dict:
                 color=color,
                 lw=1.6,
                 ls="--",
-                label=f"random odd {name[6:]} ($q_{{10}}$–$q_{{90}}$ band)",
+                label=f"random odd {name[6:]} ($q_{{10}}$-$q_{{90}}$ band)",
             )
 
         for label, p, color in SINGLES:

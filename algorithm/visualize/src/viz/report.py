@@ -150,8 +150,8 @@ def build_markdown(r: dict) -> str:
         f"seed 1 = `{f(pr['seed = 1'])}`, FNV offset basis = "
         f"`{f(pr['offset basis'])}`.\n"
         f"- Across 34 non-zero seeds, 4-byte avalanche median "
-        f"`{f(b4['avalanche_quantiles']['median'])}` (q10–q90 "
-        f"`{f(b4['avalanche_quantiles']['q10'])}`–"
+        f"`{f(b4['avalanche_quantiles']['median'])}` (q10-q90 "
+        f"`{f(b4['avalanche_quantiles']['q10'])}`-"
         f"`{f(b4['avalanche_quantiles']['q90'])}`); FNV basis "
         f"`{f(b4['offset_basis']['avalanche_len4'])}` is ordinary.\n"
     )

@@ -67,6 +67,17 @@ uv run python -m viz.experiments.c3_length_avalanche
 The model is validated against the five known-answer vectors from
 `../.classroom/02-hash-functions.md` before any experiment runs.
 
+## Typst report
+
+`report/hash-function-fnv1a.typ` is the full English report on a black canvas.
+Its visual rules and helpers live separately in `report/style.typ`; algorithm
+pseudocode uses the community package `@preview/lovelace:0.3.1`. Compile with:
+
+```sh
+cd algorithm/visualize/report
+typst compile --root .. hash-function-fnv1a.typ hash-function-fnv1a.pdf
+```
+
 ## Interactive A1 explorer
 
 `app.py` is a minimal Flask viewer for `A1_ablation_heatmaps.svg`:

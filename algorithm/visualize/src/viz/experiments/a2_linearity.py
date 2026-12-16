@@ -107,8 +107,8 @@ def run() -> dict:
         # ---- Figure 1: linearity score per output bit ---------------------
         fig, axs = new_figure(1, 2, figsize=(12.0, 4.4))
         for ax, domain, title, ref_label in [
-            (axs[0], one, "1-byte domain ($2^8$ inputs, 8 variables)", "random Boolean $q_{10}$–$q_{90}$"),
-            (axs[1], two, "2-byte domain ($2^{16}$ inputs, 16 variables)", "random Boolean $q_{10}$–$q_{90}$"),
+            (axs[0], one, "1-byte domain ($2^8$ inputs, 8 variables)", "random Boolean $q_{10}$-$q_{90}$"),
+            (axs[1], two, "2-byte domain ($2^{16}$ inputs, 16 variables)", "random Boolean $q_{10}$-$q_{90}$"),
         ]:
             style_axes(ax, "y")
             ax.set_yscale("log")
