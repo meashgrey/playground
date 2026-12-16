@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A1 · FNV-1a avalanche matrix</title>
+<style>
+  :root {
+    --bg: #000000;
+    --fg: #ececec;
+    --muted: #9a9a9a;
+    --dim: #333333;
+    --blue: #58c4dd;
+    --gold: #f0ac5f;
+    --green: #83c167;
+    --red: #fc6255;
+    --purple: #9a72ac;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: Georgia, "DejaVu Serif", "Noto Serif CJK SC", serif;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 16px;
+    border-bottom: 1px solid #1c1c1c;
+    flex-wrap: wrap;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: normal;
+    color: var(--fg);
+    letter-spacing: 0.01em;
+  }
+  .hint { color: var(--muted); font-size: 12px; }
+  main {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+  }
+  #stage {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    overflow: hidden;
+    cursor: cell;
+    touch-action: none;
+    user-select: none;
+  }
+  #stage.dragging { cursor: grabbing; }
+  #stage svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  #stage svg image { pointer-events: none; }
+  #panel {
+    width: 380px;
+    flex: 0 0 380px;
+    border-left: 1px solid #1c1c1c;
+    padding: 14px 16px 20px;
+    overflow: auto;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  #panel h2 {
+    margin: 0 0 4px;
+    font-size: 19px;
+    font-weight: normal;
+    color: var(--gold);
+  }
+  .formula {
+    color: var(--blue);
+    font-size: 14px;
+    margin-bottom: 10px;
+  }
+  .muted { color: var(--muted); }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4px 0;
+    border-bottom: 1px solid #171717;
+  }
+  .row .label { color: var(--muted); flex: 0 0 auto; }
+  .row .value { text-align: right; word-break: break-all; }
+  .mono {
+    font-family: "DejaVu Sans Mono", ui-monospace, monospace;
+    font-size: 11.5px;
+    line-height: 1.5;
+  }
+  .block {
+    margin-top: 12px;
+    padding: 8px 10px;
+    border: 1px solid #222;
+    background: #080808;
+  }
+  .block .caption {
+    color: var(--muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+  }
+  .bytes { word-break: break-all; line-height: 1.8; }
+  .byte { padding: 1px 1px; }
+  .byte.changed { color: #000; background: var(--gold); border-radius: 2px; }
+  .pill {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    border: 1px solid currentColor;
+  }
+  .pill.yes { color: var(--green); }
+  .pill.no { color: var(--red); }
+  .prob-bar {
+    height: 7px;
+    background: #1b1b1b;
+    margin: 5px 0 2px;
+    position: relative;
+  }
+  .prob-bar > span {
+    display: block;
+    height: 100%;
+    background: var(--blue);
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  button {
+    background: #0d0d0d;
+    color: var(--fg);
+    border: 1px solid #444;
+    padding: 4px 10px;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--blue); color: var(--blue); }
+  #empty { color: var(--muted); padding-top: 6px; }
+  #error { color: var(--red); margin-top: 8px; }
+  @media (max-width: 900px) {
+    main { flex-direction: column; }
+    #panel { width: auto; flex: 0 0 auto; border-left: 0; border-top: 1px solid #1c1c1c; max-height: 45vh; }
+    #stage { min-height: 320px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>A1 · FNV-1a avalanche matrix</h1>
+  <span class="hint">Scroll to zoom · drag to pan · click any cell for an example</span>
+</header>
+<main>
+  <div id="stage">{{ svg | safe }}</div>
+  <aside id="panel">
+    <div id="empty">Click a cell in the heatmap on the left:<br>row = output bit, column = flipped input bit.</div>
+    <div id="detail" hidden></div>
+    <div id="error" hidden></div>
+  </aside>
+</main>
+
+<script>
+const AXES_BOXES = {{ axes_boxes | tojson }};
+const VARIANT_ORDER = {{ variant_order | tojson }};
+const STAGE = document.getElementById("stage");
+const SVG = STAGE.querySelector("svg");
+const DETAIL = document.getElementById("detail");
+const EMPTY = document.getElementById("empty");
+const ERROR = document.getElementById("error");
+
+// --- zoom / pan via SVG viewBox (stays vector-crisp) -----------------------
+const initVB = {
+  x: SVG.viewBox.baseVal.x,
+  y: SVG.viewBox.baseVal.y,
+  w: SVG.viewBox.baseVal.width,
+  h: SVG.viewBox.baseVal.height,
+};
+const vb = { ...initVB };
+const MIN_W = initVB.w / 30;
+let drag = null;
+
+function applyVB() {
+  SVG.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+}
+
+function svgPoint(evt) {
+  const pt = SVG.createSVGPoint();
+  pt.x = evt.clientX;
+  pt.y = evt.clientY;
+  return pt.matrixTransform(SVG.getScreenCTM().inverse());
+}
+
+function zoomAt(evt, factor) {
+  const rect = SVG.getBoundingClientRect();
+  const fx = Math.min(1, Math.max(0, (evt.clientX - rect.left) / rect.width));
+  const fy = Math.min(1, Math.max(0, (evt.clientY - rect.top) / rect.height));
+  const newW = Math.min(initVB.w, Math.max(MIN_W, vb.w * factor));
+  const newH = newW * (initVB.h / initVB.w);
+  vb.x += (vb.w - newW) * fx;
+  vb.y += (vb.h - newH) * fy;
+  vb.w = newW;
+  vb.h = newH;
+  applyVB();
+}
+
+SVG.addEventListener("wheel", (evt) => {
+  evt.preventDefault();
+  zoomAt(evt, Math.exp(evt.deltaY * 0.0015));
+}, { passive: false });
+
+SVG.addEventListener("pointerdown", (evt) => {
+  if (evt.button !== 0) return;
+  drag = {
+    id: evt.pointerId,
+    startX: evt.clientX,
+    startY: evt.clientY,
+    vb,
+    moved: false,
+  };
+  SVG.setPointerCapture(evt.pointerId);
+});
+
+SVG.addEventListener("pointermove", (evt) => {
+  if (!drag || evt.pointerId !== drag.id) return;
+  const dx = evt.clientX - drag.startX;
+  const dy = evt.clientY - drag.startY;
+  if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+  if (!drag.moved) return;
+  STAGE.classList.add("dragging");
+  const rect = SVG.getBoundingClientRect();
+  vb.x = drag.vb.x - dx * (vb.w / rect.width);
+  vb.y = drag.vb.y - dy * (vb.h / rect.height);
+  applyVB();
+});
+
+SVG.addEventListener("pointerup", (evt) => {
+  if (!drag || evt.pointerId !== drag.id) return;
+  const wasClick = !drag.moved;
+  drag = null;
+  STAGE.classList.remove("dragging");
+  try { SVG.releasePointerCapture(evt.pointerId); } catch (e) {}
+  if (wasClick) handleClick(evt);
+});
+
+SVG.addEventListener("pointercancel", () => {
+  drag = null;
+  STAGE.classList.remove("dragging");
+});
+
+// --- highlight cell inside the inline SVG ----------------------------------
+let highlightRect = null;
+
+function highlight(axis, j, k) {
+  const [x0, y0, x1, y1] = axis.box;
+  const cw = (x1 - x0) / 64;
+  const ch = (y1 - y0) / 64;
+  if (!highlightRect) {
+    highlightRect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    highlightRect.setAttribute("id", "cell-highlight");
+    highlightRect.setAttribute("pointer-events", "none");
+    highlightRect.setAttribute("fill", "rgba(255,255,255,0.10)");
+    highlightRect.setAttribute("stroke", "#ffffff");
+    highlightRect.setAttribute("stroke-width", "1.4");
+    highlightRect.setAttribute("vector-effect", "non-scaling-stroke");
+    SVG.appendChild(highlightRect);
+  }
+  highlightRect.setAttribute("x", (x0 + k * cw).toFixed(4));
+  highlightRect.setAttribute("y", (y0 + (63 - j) * ch).toFixed(4));
+  highlightRect.setAttribute("width", cw.toFixed(4));
+  highlightRect.setAttribute("height", ch.toFixed(4));
+}
+
+// --- click -> lookup cell -> fetch example ---------------------------------
+let state = null;
+let lastData = null;
+
+function handleClick(evt) {
+  const p = svgPoint(evt);
+  for (const axis of AXES_BOXES) {
+    const [x0, y0, x1, y1] = axis.box;
+    if (p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1) {
+      const u = (p.x - x0) / (x1 - x0);
+      const v = (p.y - y0) / (y1 - y0);
+      const k = Math.min(63, Math.max(0, Math.floor(u * 64)));
+      const j = Math.min(63, Math.max(0, Math.floor((1 - v) * 64)));
+      state = { variant: axis.variant, j, k, sample: "auto" };
+      highlight(axis, j, k);
+      fetchExample();
+      return;
+    }
+  }
+}
+
+async function fetchExample() {
+  if (!state) return;
+  ERROR.hidden = true;
+  const params = new URLSearchParams({
+    variant: state.variant,
+    j: state.j,
+    k: state.k,
+    sample: state.sample === "auto" ? "auto" : String(state.sample),
+  });
+  try {
+    const resp = await fetch(`/api/a1?${params.toString()}`);
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || "request failed");
+    lastData = data;
+    state.sample = data.sample_index;
+    renderDetail(data);
+  } catch (err) {
+    ERROR.textContent = "Failed to load: " + err.message;
+    ERROR.hidden = false;
+  }
+}
+
+function bytesHtml(bytes, changedIndex) {
+  return bytes.map((b, i) => {
+    const hex = b.toString(16).padStart(2, "0");
+    return i === changedIndex
+      ? `<span class="byte changed">${hex}</span>`
+      : `<span class="byte">${hex}</span>`;
+  }).join(" ");
+}
+
+function renderDetail(d) {
+  EMPTY.hidden = true;
+  DETAIL.hidden = false;
+  const pct = (d.probability * 100).toFixed(1);
+  const flips = d.flips_in_example
+    ? `<span class="pill yes">selected output bit flips in this sample</span>`
+    : `<span class="pill no">selected output bit does not flip in this sample</span>`;
+  const changed = d.changed_bits.length ? d.changed_bits.join(", ") : "none";
+  DETAIL.innerHTML = `
+    <h2>${d.variant}</h2>
+    <div class="formula">${d.formula}</div>
+    <div class="row"><span class="label">Input bit</span><span class="value">
+      k = ${d.input_bit} &nbsp;=&nbsp; byte ${d.input_byte}, bit ${d.input_bit_in_byte} (LSB-first)
+    </span></div>
+    <div class="row"><span class="label">Output bit</span><span class="value">j = ${d.output_bit}</span></div>
+    <div class="row"><span class="label">Avalanche probability</span><span class="value">
+      ${d.flips_count} / ${d.sample_count} = <b>${d.probability.toFixed(3)}</b> (${pct}%)
+    </span></div>
+    <div class="prob-bar"><span style="width:${pct}%"></span></div>
+
+    <div class="row" style="margin-top:10px"><span class="label">Example sample</span><span class="value">
+      #${d.sample_index + 1} / ${d.sample_count} &nbsp; ${flips}
+    </span></div>
+
+    <div class="block">
+      <div class="caption">Original message m</div>
+      <div class="bytes mono">${bytesHtml(d.message_bytes, d.input_byte)}</div>
+    </div>
+    <div class="block">
+      <div class="caption">After flipping input bit ${d.input_bit}: byte ${d.input_byte}, bit ${d.input_bit_in_byte}</div>
+      <div class="bytes mono">${bytesHtml(d.flipped_bytes, d.input_byte)}</div>
+    </div>
+    <div class="block">
+      <div class="caption">Hash values</div>
+      <div class="mono">H(m) &nbsp;&nbsp;&nbsp;= ${d.hash_original}</div>
+      <div class="mono">H(m⊕e) = ${d.hash_flipped}</div>
+      <div class="mono" style="margin-top:4px">diff = ${d.diff_hex}</div>
+    </div>
+    <div class="block">
+      <div class="caption">Output change (${d.changed_bit_count} / 64 bits)</div>
+      <div class="mono">changed bits: ${changed}</div>
+    </div>
+    <div class="controls">
+      <button id="prevSample">← Previous sample</button>
+      <span class="muted">${d.flips_count}/${d.sample_count} flips</span>
+      <button id="nextSample">Next sample →</button>
+    </div>
+  `;
+  document.getElementById("prevSample").onclick = () => stepSample(-1);
+  document.getElementById("nextSample").onclick = () => stepSample(1);
+}
+
+function stepSample(delta) {
+  if (!state || !lastData) return;
+  state.sample = (lastData.sample_index + delta + lastData.sample_count) % lastData.sample_count;
+  fetchExample();
+}
+</script>
+</body>
+</html>

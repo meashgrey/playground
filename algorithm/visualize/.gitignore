@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+figures/
+results/
+*.pyc
+report/*.pdf
