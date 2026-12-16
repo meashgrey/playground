@@ -4,6 +4,9 @@
 # Local course notes generated for study
 **/.classroom/
 
+# Local-only medicinal chemistry revision plan
+/medicinal-chemistry/revision-plan.md
+
 # Build output and tool caches
 **/build/
 **/.cache/
@@ -17,3 +20,6 @@
 **/node_modules/
 **/__pycache__/
 **/compile_commands.json
+
+# Large local course data (textbook, slides, homework, sprint plan)
+/biochemistry/
